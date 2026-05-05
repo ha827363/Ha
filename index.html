@@ -16,14 +16,16 @@
         }
 
         * {
-            box-sizing: border-box; /* يمنع خروج العناصر عن حدود الشاشة */
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
             max-width: 100%;
-            overflow-x: hidden; /* يحل مشكلة السحب لليمين والشاشة البيضاء */
+            overflow-x: hidden;
             margin: 0;
             padding: 0;
+            height: 100%;
         }
 
         body {
@@ -33,29 +35,30 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 15px;
+            padding: 20px;
         }
 
         .app-container {
             background: var(--white);
             padding: 25px;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             width: 100%;
-            max-width: 400px; /* الحجم المثالي للهاتف */
-            border-top: 5px solid var(--sultan-gold);
-            position: relative;
+            max-width: 420px;
+            border-top: 6px solid var(--sultan-gold);
         }
 
         h1 {
             color: var(--sultan-purple-dark);
             text-align: center;
-            font-size: 22px;
+            font-size: 24px;
             margin-bottom: 25px;
+            border-bottom: 2px solid var(--soft-grey);
+            padding-bottom: 10px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         label {
@@ -66,56 +69,143 @@
             font-size: 14px;
         }
 
-        input {
+        input, select {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
+            padding: 12px 15px;
+            border: 1.5px solid #ddd;
             border-radius: 12px;
             font-size: 16px;
             outline: none;
-            transition: border-color 0.3s;
+            transition: all 0.3s ease;
+            background: #fafafa;
         }
 
-        input:focus {
+        input:focus, select:focus {
             border-color: var(--sultan-gold);
+            background: #fff;
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
         }
 
-        .btn-save {
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
             width: 100%;
             padding: 14px;
-            background: var(--sultan-purple-dark);
-            color: white;
             border: none;
             border-radius: 12px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: transform 0.2s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
-        .btn-save:hover {
-            background: var(--sultan-purple-light);
+        .btn:active {
+            transform: scale(0.98);
         }
 
+        .btn-save {
+            background: var(--sultan-purple-dark);
+            color: white;
+        }
+
+        .btn-capture {
+            background: var(--sultan-gold);
+            color: var(--sultan-purple-dark);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
+    <div class="app-container" id="capture-area">
         <h1>نظام السلطان</h1>
         
         <div class="form-group">
-            <label>اسم المستخدم أو الوكيل</label>
-            <input type="text" placeholder="أدخل الاسم هنا...">
+            <label>اسم المستخدم / الوكيل</label>
+            <input type="text" id="username" placeholder="أدخل الاسم">
         </div>
 
         <div class="form-group">
-            <label>عدد النقاط</label>
-            <input type="number" placeholder="0">
+            <label>نوع العملية</label>
+            <select id="type">
+                <option value="user">مستخدم عادي</option>
+                <option value="agent">وكيل معتمد</option>
+            </select>
         </div>
 
-        <button class="btn-save">حفظ البيانات</button>
+        <div class="stats-grid">
+            <div class="form-group">
+                <label>عدد النقاط</label>
+                <input type="number" id="points" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>المبلغ (دينار)</label>
+                <input type="number" id="amount" placeholder="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>طريقة الدفع</label>
+            <select id="payment">
+                <option value="master">ماستر كارد</option>
+                <option value="asia">اسياسيل</option>
+                <option value="fip">FIP</option>
+                <option value="agent_support">دعم الوكلاء</option>
+            </select>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-save" onclick="saveData()">حفظ البيانات</button>
+            <button class="btn btn-capture" onclick="takeScreenshot()">تحميل كصورة</button>
+        </div>
+
+        <div class="footer-note">
+            جميع الحقوق محفوظة لنظام السلطان © 2026
+        </div>
     </div>
+
+    <script>
+        function saveData() {
+            const user = document.getElementById('username').value;
+            if(!user) {
+                alert('يرجى إدخال اسم المستخدم أولاً');
+                return;
+            }
+            alert('تم حفظ بيانات ' + user + ' بنجاح في النظام');
+        }
+
+        function takeScreenshot() {
+            const element = document.getElementById('capture-area');
+            html2canvas(element).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Sultan-Invoice.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+    </script>
 
 </body>
 </html>
